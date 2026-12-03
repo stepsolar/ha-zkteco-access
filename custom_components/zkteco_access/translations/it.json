@@ -1,7 +1,11 @@
 {
   "config": {
     "step": {
-      "user": {
+      "hassio_confirm": {
+        "title": "ZKTeco Access",
+        "description": "Vuoi collegare Home Assistant all'add-on {addon}? Verranno create serrature, sensori ed eventi per tutte le porte.\n\n{error}"
+      },
+      "addon": {
         "title": "Add-on ZKTeco Access",
         "description": "L'integrazione comunica solo con l'add-on ZKTeco Access, che gestisce i controller. Host trovati: {hosts}. Il nome host esatto è nella pagina dell'add-on (Info → Hostname).\n\n{error}",
         "data": {
@@ -13,15 +17,34 @@
           "host": "Nome host dell'add-on, es. local-zkteco-access oppure xxxxxxxx-zkteco-access"
         }
       },
-      "hassio_confirm": {
+      "user": {
         "title": "ZKTeco Access",
-        "description": "Vuoi collegare Home Assistant all'add-on {addon}? Verranno create serrature, sensori ed eventi per tutte le porte.\n\n{error}"
+        "description": "Da dove prende porte ed eventi Home Assistant?",
+        "menu_options": {
+          "addon": "Add-on ZKTeco Access (su Home Assistant)",
+          "gestione_hotel": "Gestione Hotel"
+        }
+      },
+      "gestione_hotel": {
+        "title": "Gestione Hotel",
+        "description": "I controller li gestisce Gestione Hotel. In Gestione Hotel apri Controllo accessi › Home Assistant, premi «Crea la chiave per Home Assistant» e incollala qui. Spegni l'add-on ZKTeco Access, se c'è: un solo programma deve parlare con i controller.\n\n{error}",
+        "data": {
+          "url": "Indirizzo di Gestione Hotel",
+          "token": "Chiave di Gestione Hotel"
+        },
+        "data_description": {
+          "url": "Es. {example}",
+          "token": "Inizia con ghzk_"
+        }
       }
     },
     "error": {
       "cannot_connect": "Impossibile raggiungere l'add-on ZKTeco Access (vedi il dettaglio sopra). È avviato alla versione 1.1.1 o successiva?",
       "not_addon": "L'indirizzo risponde ma non è l'add-on ZKTeco Access",
-      "forbidden": "L'add-on ha rifiutato la richiesta: aggiornalo alla 1.1.1 oppure imposta lo stesso token API qui e nell'add-on."
+      "forbidden": "L'add-on ha rifiutato la richiesta: aggiornalo alla 1.1.1 oppure imposta lo stesso token API qui e nell'add-on.",
+      "gh_cannot_connect": "Gestione Hotel non risponde a questo indirizzo (vedi il dettaglio sopra). È alla versione 0.30 o successiva?",
+      "gh_forbidden": "Gestione Hotel ha rifiutato la chiave: creane una nuova in Controllo accessi › Home Assistant.",
+      "gh_not_found": "L'indirizzo risponde ma il controllo accessi di Gestione Hotel non è disponibile."
     },
     "abort": {
       "already_configured": "ZKTeco Access è già configurato"

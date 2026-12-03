@@ -2,6 +2,7 @@
 
 DOMAIN = "zkteco_access"
 DEFAULT_PORT = 8099
+CONF_URL = "url"              # indirizzo di Gestione Hotel (al posto dell'add-on)
 CONF_UNLOCK_SECONDS = "unlock_seconds"
 CONF_AUX_SECONDS = "aux_seconds"
 DEFAULT_AUX_SECONDS = 5
