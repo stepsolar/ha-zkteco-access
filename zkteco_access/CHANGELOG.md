@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+- Integrazione: si può collegare a **Gestione Hotel** invece che all'add-on (Aggiungi integrazione › ZKTeco Access › Gestione Hotel): indirizzo di Gestione Hotel e chiave creata in Controllo accessi › Home Assistant. Porte, serrature, sensori, eventi in tempo reale e servizi tessere funzionano come con l'add-on. Serve Gestione Hotel 0.30.
+- Add-on: nessuna modifica.
+
 ## 1.1.2
 - Integrazione: logo e icona propri (cartella brand, anche per tema scuro).
 

@@ -1,4 +1,4 @@
-"""Configurazione: scoperta automatica dall'add-on (Supervisor) oppure inserimento manuale."""
+"""Configurazione: scoperta automatica dall'add-on (Supervisor), add-on inserito a mano, oppure Gestione Hotel."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
 from .api import AddonClient, AddonError
-from .const import CONF_UNLOCK_SECONDS, DEFAULT_PORT, DOMAIN
+from .const import CONF_UNLOCK_SECONDS, CONF_URL, DEFAULT_PORT, DOMAIN
 
 
 class ZKTecoConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -31,6 +31,8 @@ class ZKTecoConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_hassio(self, discovery_info: HassioServiceInfo) -> ConfigFlowResult:
         """L'add-on si è annunciato al Supervisor."""
         await self.async_set_unique_id(DOMAIN)
+        if any(e.data.get(CONF_URL) for e in self._async_current_entries(include_ignore=False)):
+            return self.async_abort(reason="already_configured")   # collegata a Gestione Hotel: non la si tocca
         self._host = discovery_info.config["host"]
         self._port = int(discovery_info.config.get("port", DEFAULT_PORT))
         self._abort_if_unique_id_configured(updates={CONF_HOST: self._host, CONF_PORT: self._port})
@@ -68,6 +70,41 @@ class ZKTecoConfigFlow(ConfigFlow, domain=DOMAIN):
         return hosts
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Da dove arrivano porte ed eventi: l'add-on di Home Assistant oppure Gestione Hotel."""
+        await self.async_set_unique_id(DOMAIN)
+        self._abort_if_unique_id_configured()
+        return self.async_show_menu(step_id="user", menu_options=["addon", "gestione_hotel"])
+
+    async def async_step_gestione_hotel(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Gestione Hotel contiene il programma dell'add-on: indirizzo + chiave creata in Controllo accessi."""
+        await self.async_set_unique_id(DOMAIN)
+        self._abort_if_unique_id_configured()
+        errors: dict[str, str] = {}
+        detail = ""
+        if user_input is not None:
+            url = user_input[CONF_URL].strip().rstrip("/")
+            if not url.startswith(("http://", "https://")):
+                url = "http://" + url
+            token = user_input[CONF_TOKEN].strip()
+            try:
+                st = await AddonClient(async_get_clientsession(self.hass), token=token, url=url).state()
+            except AddonError as err:
+                errors["base"] = "gh_forbidden" if err.kind == "forbidden" else "gh_cannot_connect"
+                detail = str(err)
+            else:
+                if not isinstance(st, dict) or "doors" not in st:
+                    errors["base"] = "gh_not_found"
+                else:
+                    return self.async_create_entry(title="ZKTeco Access (Gestione Hotel)",
+                                                   data={CONF_URL: url, CONF_TOKEN: token})
+        schema = vol.Schema({
+            vol.Required(CONF_URL, default=(user_input or {}).get(CONF_URL, "http://")): str,
+            vol.Required(CONF_TOKEN, default=(user_input or {}).get(CONF_TOKEN, "")): str,
+        })
+        return self.async_show_form(step_id="gestione_hotel", data_schema=schema, errors=errors,
+                                    description_placeholders={"error": detail})
+
+    async def async_step_addon(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
         errors: dict[str, str] = {}
@@ -98,7 +135,7 @@ class ZKTecoConfigFlow(ConfigFlow, domain=DOMAIN):
             vol.Required(CONF_PORT, default=(user_input or {}).get(CONF_PORT, DEFAULT_PORT)): int,
             vol.Optional(CONF_TOKEN, default=(user_input or {}).get(CONF_TOKEN, "")): str,
         })
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors,
+        return self.async_show_form(step_id="addon", data_schema=schema, errors=errors,
                                     description_placeholders={"error": detail, "hosts": ", ".join(hosts)})
 
     @staticmethod

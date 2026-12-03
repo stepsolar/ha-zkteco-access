@@ -1,4 +1,8 @@
-"""Client dell'API dell'add-on ZKTeco Access (REST + stream di eventi SSE)."""
+"""Client dell'API dell'add-on ZKTeco Access (REST + stream di eventi SSE).
+
+Le stesse chiamate valgono per Gestione Hotel, che contiene il programma dell'add-on e lo espone
+su <indirizzo>/api/zkteco/ con una chiave (Controllo accessi › Home Assistant).
+"""
 
 from __future__ import annotations
 
@@ -24,10 +28,19 @@ class AddonError(Exception):
 class AddonClient:
     """Tutte le operazioni passano dall'add-on: è l'unico a parlare con i controller."""
 
-    def __init__(self, session: aiohttp.ClientSession, host: str, port: int, token: str = "") -> None:
+    def __init__(self, session: aiohttp.ClientSession, host: str = "", port: int = 0, token: str = "",
+                 url: str = "") -> None:
         self._session = session
         self.host, self.port = host, port
-        self.base = f"http://{host}:{port}/"
+        self.url = url.strip().rstrip("/")
+        if self.url:                       # Gestione Hotel
+            self.base = self.url + "/api/zkteco/"
+            self.target = self.url
+            self.source = "Gestione Hotel"
+        else:                              # add-on
+            self.base = f"http://{host}:{port}/"
+            self.target = f"{host}:{port}"
+            self.source = "add-on"
         self._headers = {"Authorization": f"Bearer {token}"} if token else {}
 
     async def request(self, method: str, path: str, body: Any = None, timeout: float = 20) -> Any:
@@ -39,17 +52,19 @@ class AddonClient:
                 text = await resp.text()
                 data = json.loads(text) if text and resp.content_type == "application/json" else text
                 if resp.status == 403:
+                    if self.url:
+                        raise AddonError("Gestione Hotel ha rifiutato la chiave (creane una in Controllo accessi › Home Assistant)", "forbidden")
                     raise AddonError("accesso negato dall'add-on (serve il token API)", "forbidden")
                 if resp.status >= 400:
                     msg = data.get("error") if isinstance(data, dict) else str(data)
                     raise AddonError(msg or f"HTTP {resp.status}", "http")
                 return data
         except aiohttp.ClientConnectorDNSError as err:
-            raise AddonError(f"host '{self.host}' non trovato", "dns") from err
+            raise AddonError(f"indirizzo '{self.url or self.host}' non trovato", "dns") from err
         except aiohttp.ClientConnectorError as err:
-            raise AddonError(f"connessione a {self.host}:{self.port} rifiutata o assente: {err}", "connect") from err
+            raise AddonError(f"connessione a {self.target} rifiutata o assente: {err}", "connect") from err
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
-            raise AddonError(f"add-on non raggiungibile: {err or type(err).__name__}", "connect") from err
+            raise AddonError(f"{self.source} non raggiungibile: {err or type(err).__name__}", "connect") from err
 
     async def state(self) -> dict:
         return await self.request("GET", "api/state")

@@ -28,6 +28,12 @@ categoria *Integrazione* → scarica **ZKTeco Access** → riavvia Home Assistan
 in Impostazioni → Dispositivi e servizi compare **"ZKTeco Access rilevato"**: premi *Configura*.
 (Manuale: copia `custom_components/zkteco_access` in `/config/custom_components/`.)
 
+**Con Gestione Hotel** (dalla 1.2.0): se i controller li gestisce Gestione Hotel, l'add-on non serve
+(e va spento: un solo programma deve parlare con i controller). In Gestione Hotel apri *Controllo accessi ›
+Home Assistant* e crea la chiave; in Home Assistant *Aggiungi integrazione › ZKTeco Access › Gestione Hotel*,
+con l'indirizzo di Gestione Hotel (es. `http://192.168.2.113:8090`) e la chiave. Entità, eventi e servizi
+sono gli stessi.
+
 Entità create per ogni porta: serratura (`lock`, sblocca/apri = impulso, blocca = richiude), pulsante
 *Apri*, interruttore *sempre aperta*, sensore porta, allarme, ultimo evento, entità evento per le automazioni.
 Per ogni controller: connessione, annulla allarmi, sincronizza ora, riavvia; uscite ausiliarie come
