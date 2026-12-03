@@ -102,7 +102,7 @@ class ZKTecoConfigFlow(ConfigFlow, domain=DOMAIN):
             vol.Required(CONF_TOKEN, default=(user_input or {}).get(CONF_TOKEN, "")): str,
         })
         return self.async_show_form(step_id="gestione_hotel", data_schema=schema, errors=errors,
-                                    description_placeholders={"error": detail})
+                                    description_placeholders={"error": detail, "example": "http://192.168.2.113:8090"})
 
     async def async_step_addon(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         await self.async_set_unique_id(DOMAIN)

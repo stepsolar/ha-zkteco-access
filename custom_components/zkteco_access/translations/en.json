@@ -33,7 +33,7 @@
           "token": "Gestione Hotel key"
         },
         "data_description": {
-          "url": "E.g. http://192.168.2.113:8090 or https://gestione.imghotel.it",
+          "url": "E.g. {example}",
           "token": "Starts with ghzk_"
         }
       }
